@@ -33,6 +33,7 @@
         "weather"
       ],
       "rightWidgets": [
+        "obsRecord",
         "systemTray",
         "clipboard",
         "cpuUsage",
@@ -124,6 +125,7 @@
         "weather"
       ],
       "rightWidgets": [
+        "obsRecord",
         "systemTray",
         "clipboard",
         "cpuUsage",
@@ -362,5 +364,19 @@
   "acLockTimeout": 0,
   "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 0,
-  "greeterAutoLogin": true
+  "greeterAutoLogin": true,
+  "builtInPluginSettings": {
+    "dms_settings_search": {
+      "trigger": "?"
+    },
+    "dms_clipboard_search": {
+      "trigger": "cb"
+    },
+    "dms_power": {
+      "trigger": "pw"
+    },
+    "dms_qr_generator": {
+      "trigger": "qrg"
+    }
+  }
 }

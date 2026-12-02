@@ -1,0 +1,10 @@
+{
+    "id": "obsRecord",
+    "name": "OBS Recording",
+    "description": "Start, pause, resume and stop the OBS recording from the bar; starts OBS in the tray when needed",
+    "version": "1.0.0",
+    "author": "nata",
+    "icon": "radio_button_checked",
+    "component": "./ObsRecordWidget.qml",
+    "permissions": ["settings_read"]
+}
