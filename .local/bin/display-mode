@@ -7,6 +7,7 @@
 # Usage: display-mode [status|toggle|mirror|extend|internal|external]
 #        display-mode [modes|set-mode MODE|confirm-mode|revert-mode|restore-mode]
 #        display-mode [placement|set-placement left|above|right]
+#        display-mode [arm|confirm|revert]
 
 source_output() {
     wlr-randr --json | jq -r '.[] | select(.enabled) | .name | select(startswith("eDP"))' | head -n 1
@@ -125,6 +126,7 @@ set_placement() {
     mkdir -p "$saved_dir"
     echo "$where" >"$file"
     apply_placement
+    save_layout
 }
 
 set_mode() {
@@ -156,6 +158,7 @@ confirm_mode() {
     mkdir -p "$saved_dir"
     echo "$mode" >"$file"
     rm -f "$pending_file"
+    save_layout
 }
 
 # With a token, only revert the change that token belongs to.
@@ -169,8 +172,113 @@ revert_mode() {
     apply_placement
 }
 
+# Full layouts (mode, position, scale, transform, VRR, on/off of every output)
+# are saved per set of connected monitors. DMS Settings > Display writes them
+# through `arm`, `confirm` and `revert`; Win+P mode and placement changes update
+# them too. Without a saved layout the per-monitor mode and placement apply.
+layout_pending="${XDG_RUNTIME_DIR:-/tmp}/display-mode-layout-pending"
+
+layout_file() {
+    printf '%s/layout-%s.json\n' "$saved_dir" \
+        "$(wlr-randr --json | jq -r '[.[] | "\(.make)-\(.model)-\(.serial)"] | sort | join("+")' | tr -c 'A-Za-z0-9._+\n-' _)"
+}
+
+current_layout() {
+    wlr-randr --json | jq -c "$mode_filter"' [.[] | {id: "\(.make)-\(.model)-\(.serial)", enabled, mode: ([.modes[] | select(.current) | mode_id][0]), position, transform, scale, adaptive_sync}]'
+}
+
+# Apply a layout to the connected outputs in one call. With force_on, outputs
+# saved as off come on too (extend). Never turns every output off.
+apply_layout() {
+    local layout=$1 force_on=${2:-} args
+    mapfile -t args < <(wlr-randr --json | jq -r --argjson saved "$layout" --arg force "$force_on" '
+        ($saved | map({(.id): .}) | add // {}) as $by_id
+        | [.[] | . as $live | $by_id["\(.make)-\(.model)-\(.serial)"] as $s | select($s)
+           | {name: $live.name, s: $s, on: ($s.enabled or $force != "")}] as $outs
+        | if ($outs | length) == 0 or ($outs | all(.on | not)) then empty else
+          $outs[] | "--output", .name,
+            if .on then
+              "--on",
+              (if .s.mode then "--mode", .s.mode else empty end),
+              (if .s.position then "--pos", "\(.s.position.x),\(.s.position.y)" else empty end),
+              (if .s.transform then "--transform", .s.transform else empty end),
+              (if .s.scale then "--scale", "\(.s.scale)" else empty end),
+              (if .s.adaptive_sync != null then "--adaptive-sync", (if .s.adaptive_sync then "enabled" else "disabled" end) else empty end)
+            else "--off" end
+          end')
+    [ "${#args[@]}" -gt 0 ] || return 1
+    wlr-randr "${args[@]}" || return 1
+    if [ -n "$(disabled_internal)" ] && [ -n "$(external_output)" ]; then
+        watch_external
+    fi
+    return 0
+}
+
+# Save the live layout. Outputs that are off keep their last saved settings, so
+# turning them on again restores them. The external display's side is kept for
+# Win+P placement. Mirroring parks the external output, so nothing is saved then.
+save_layout() {
+    local file live previous ext src src_x src_y ext_x ext_y
+    is_mirroring && return 0
+    file=$(layout_file)
+    live=$(current_layout)
+    previous='[]'
+    [ -s "$file" ] && previous=$(cat "$file")
+    mkdir -p "$saved_dir"
+    jq -c --argjson prev "$previous" '
+        ($prev | map({(.id): .}) | add // {}) as $old
+        | map(if .enabled or ($old[.id] == null) then . else $old[.id] + {enabled: false} end)' <<<"$live" >"$file"
+    ext=$(external_json)
+    src=$(source_output)
+    [ -n "$ext" ] && [ -n "$src" ] || return 0
+    read -r src_x src_y <<<"$(position "$src" | tr , ' ')"
+    read -r ext_x ext_y <<<"$(jq -r '"\(.position.x) \(.position.y)"' <<<"$ext")"
+    if [ "$ext_x" -lt "$src_x" ]; then
+        echo left
+    elif [ "$ext_y" -lt "$src_y" ]; then
+        echo above
+    else
+        echo right
+    fi >"$(placement_file "$ext")"
+}
+
+# Before a layout change from DMS: snapshot the live layout and revert to it
+# after revert_seconds unless `confirm` runs first.
+arm_layout() {
+    local token
+    token="$$-$(date +%s%N)"
+    # A second change before confirming still reverts to the first snapshot.
+    if [ -s "$layout_pending" ]; then
+        sed -i "1s/.*/$token/" "$layout_pending"
+    else
+        printf '%s\n%s\n' "$token" "$(current_layout)" >"$layout_pending"
+    fi
+    setsid -f sh -c 'sleep "$1"; exec "$0" revert "$2"' "$0" "$revert_seconds" "$token" >/dev/null 2>&1
+}
+
+confirm_layout() {
+    rm -f "$layout_pending"
+    save_layout
+}
+
+# With a token, only revert the change that token belongs to.
+revert_layout() {
+    local token
+    [ -s "$layout_pending" ] || return 0
+    token=$(head -n 1 "$layout_pending")
+    [ -z "${1:-}" ] || [ "$1" = "$token" ] || return 0
+    apply_layout "$(sed -n 2p "$layout_pending")"
+    rm -f "$layout_pending"
+}
+
+# At login: the saved layout for this set of monitors, else the saved mode and
+# placement. With force_on, outputs saved as off come on too.
 restore_mode() {
-    local ext file
+    local ext file layout
+    layout=$(layout_file)
+    if [ -s "$layout" ] && apply_layout "$(cat "$layout")" "${1:-}"; then
+        return 0
+    fi
     ext=$(external_json)
     [ -n "$ext" ] || return 0
     file=$(saved_file "$ext")
@@ -178,13 +286,13 @@ restore_mode() {
     apply_placement
 }
 
-# Undo `internal`. The saved mode and placement apply again as at login.
+# Undo `internal`. The saved layout, or mode and placement, apply again.
 enable_external() {
     local name
     name=$(disabled_external)
     [ -n "$name" ] || return 0
     wlr-randr --output "$name" --on
-    restore_mode
+    restore_mode force
 }
 
 # Undo `external`.
@@ -246,7 +354,7 @@ extend() {
     pkill -x wl-mirror
     enable_internal
     enable_external
-    place
+    restore_mode force
     return 0
 }
 
@@ -301,5 +409,9 @@ case "${1:-status}" in
     restore-mode) restore_mode ;;
     placement) placement ;;
     set-placement) set_placement "${2:-}" ;;
-    *) echo "usage: display-mode [status|toggle|mirror|extend|internal|external|modes|set-mode MODE|confirm-mode|revert-mode|restore-mode|placement|set-placement left|above|right]" >&2; exit 2 ;;
+    # Used by DMS Settings > Display.
+    arm) arm_layout ;;
+    confirm) confirm_layout ;;
+    revert) revert_layout "${2:-}" ;;
+    *) echo "usage: display-mode [status|toggle|mirror|extend|internal|external|modes|set-mode MODE|confirm-mode|revert-mode|restore-mode|placement|set-placement left|above|right|arm|confirm|revert]" >&2; exit 2 ;;
 esac
