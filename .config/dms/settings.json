@@ -43,20 +43,20 @@
         "controlCenterButton"
       ],
       "spacing": 4,
-      "innerPadding": 6,
+      "innerPadding": 12,
       "barInsetPadding": -1,
       "barLengthPadding": 0,
       "barLengthMode": "full",
       "barLengthPercent": 80,
       "bottomGap": 0,
-      "attachToScreenEdge": false,
+      "attachToScreenEdge": true,
       "followInterfaceStyle": true,
       "transparency": 1,
       "surfaceColor": "default",
       "surfaceCustomColor": "#6750A4",
       "widgetFollowInterfaceStyle": true,
       "widgetTransparency": 1,
-      "squareCorners": false,
+      "squareCorners": true,
       "noBackground": false,
       "widgetStyle": "pills",
       "maximizeWidgetIcons": false,
@@ -364,7 +364,7 @@
   "acLockTimeout": 0,
   "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 0,
-  "greeterAutoLogin": true,
+  "greeterAutoLogin": false,
   "builtInPluginSettings": {
     "dms_settings_search": {
       "trigger": "?"
@@ -376,7 +376,15 @@
       "trigger": "pw"
     },
     "dms_qr_generator": {
-      "trigger": "qrg"
+      "trigger": "qrg",
+      "enabled": false
+    },
+    "dms_notepad": {
+      "enabled": false
+    },
+    "dms_colorpicker": {
+      "enabled": false
     }
-  }
+  },
+  "currentThemeName": "purple"
 }
