@@ -10,5 +10,8 @@
   },
   "obsRecord": {
     "enabled": true
+  },
+  "windowSnap": {
+    "enabled": true
   }
 }

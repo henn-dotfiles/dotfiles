@@ -1,0 +1,11 @@
+{
+    "id": "windowSnap",
+    "name": "Window Snap",
+    "description": "Snap layouts like Windows 11: press Super+Z to pick a layout zone for the focused window, then fill the other zones from the remaining windows (Snap Assist), also by holding a dragged window at the top center of the screen. Needs the henn labwc fork (zhenn_toplevel_workspace_manager_v1 version 2)",
+    "version": "1.1.0",
+    "author": "nata",
+    "type": "daemon",
+    "component": "./WindowSnapDaemon.qml",
+    "icon": "grid_view",
+    "permissions": []
+}
