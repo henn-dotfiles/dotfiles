@@ -293,24 +293,24 @@
       "h": 1,
       "col": 0,
       "row": 4,
-      "small": true
+      "small": false
     },
     {
       "id": "runningApps",
       "enabled": true,
-      "w": 7,
+      "w": 4,
       "h": 1,
-      "small": true,
-      "col": 0,
-      "row": 6
+      "small": false,
+      "col": 4,
+      "row": 5
     },
     {
       "id": "edit",
       "enabled": true,
-      "w": 1,
+      "w": 8,
       "h": 1,
-      "small": false,
-      "col": 7,
+      "small": true,
+      "col": 0,
       "row": 6
     },
     {
@@ -319,8 +319,8 @@
       "w": 4,
       "h": 1,
       "col": 4,
-      "row": 5,
-      "small": true
+      "row": 4,
+      "small": false
     },
     {
       "id": "builtin_tailscale",
@@ -329,17 +329,6 @@
       "h": 1,
       "col": 0,
       "row": 5
-    },
-    {
-      "id": "diskUsage",
-      "enabled": true,
-      "w": 4,
-      "h": 1,
-      "instanceId": "mw4llmclbxtkdijlmnlmg7si2yuql",
-      "mountPath": "/",
-      "showMountPath": true,
-      "col": 4,
-      "row": 4
     },
     {
       "id": "builtin_vpn",
@@ -364,7 +353,7 @@
   "acLockTimeout": 0,
   "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 0,
-  "greeterAutoLogin": false,
+  "greeterAutoLogin": true,
   "builtInPluginSettings": {
     "dms_settings_search": {
       "trigger": "?"
@@ -386,5 +375,82 @@
       "enabled": false
     }
   },
-  "currentThemeName": "purple"
+  "currentThemeName": "purple",
+  "dockConfigs": [
+    {
+      "id": "dock",
+      "name": "Dock",
+      "enabled": false,
+      "screenPreferences": [
+        "all"
+      ],
+      "showOnLastDisplay": true,
+      "position": 2,
+      "mode": "compact",
+      "middleClickAction": "close",
+      "taskbarAlign": "center",
+      "widgetExpansion": "popout",
+      "iconSize": 46,
+      "spacing": 10,
+      "itemSpacing": 10,
+      "margin": 8,
+      "bottomGap": 0,
+      "transparency": 1,
+      "followInterfaceStyle": true,
+      "autoHide": false,
+      "smartAutoHide": false,
+      "useOverlayLayer": false,
+      "editOnRightClick": false,
+      "showOnFullscreen": false,
+      "openOnOverview": false,
+      "groupByApp": false,
+      "separatePinnedAndRunningApps": false,
+      "restoreSpecialWorkspaceOnClick": false,
+      "isolateDisplays": false,
+      "indicatorStyle": "circle",
+      "borderEnabled": false,
+      "borderColor": "surfaceText",
+      "borderOpacity": 1,
+      "borderThickness": 1,
+      "launcherEnabled": true,
+      "launcherLogoMode": "os",
+      "launcherLogoCustomPath": "",
+      "launcherLogoColorOverride": "",
+      "launcherLogoSizeOffset": 0,
+      "launcherLogoBrightness": 0.5,
+      "launcherLogoContrast": 1,
+      "maxVisibleApps": 0,
+      "maxVisibleRunningApps": 0,
+      "showOverflowBadge": true,
+      "showTrash": false,
+      "trashFileManager": "default",
+      "trashCustomCommand": "",
+      "magnification": false,
+      "magnificationScale": 130,
+      "magnificationProfile": "parabolic",
+      "magnificationExpand": false,
+      "order": [],
+      "widgets": [
+        {
+          "id": "dock_launcher",
+          "widgetId": "dockLauncher",
+          "enabled": true
+        },
+        {
+          "id": "dock_apps",
+          "widgetId": "appsDock",
+          "enabled": true
+        },
+        {
+          "id": "dock_trash",
+          "widgetId": "dockTrash",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "launcherStyle": "full",
+  "floatingWindowTitleBars": false,
+  "floatingWindowSyncGlobal": true,
+  "displayProfileAutoSelect": false
 }
