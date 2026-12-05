@@ -493,5 +493,22 @@
   "controlCenterColumns": 8,
   "switchStateIcons": true,
   "reduceMotion": false,
-  "interfaceStyle": "expressive"
+  "interfaceStyle": "expressive",
+  "lowerDisplayRefreshRateOnBattery": true,
+  "displayPreviousRefreshModes": {
+    "labwc": {
+      "eDP-1": {
+        "mode": "1920x1080@144.002"
+      },
+      "BOE 0x0C29 0x00000067": {
+        "mode": "1920x1080@144.002"
+      },
+      "BOE 0x0C29": {
+        "mode": "1920x1080@144.002"
+      },
+      "desc:BOE 0x0C29 0x00000067": {
+        "mode": "1920x1080@144.002"
+      }
+    }
+  }
 }
