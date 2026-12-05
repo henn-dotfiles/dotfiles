@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Switch between extend, mirror, internal and external on labwc.
-# Extend is the normal behaviour. Mirror runs wl-mirror fullscreen on the
-# external output, showing the laptop panel. Internal disables the external
+# Extend is the normal behaviour. Mirror makes labwc show the laptop panel on
+# the external output (output-mirror, zhenn_output_mirror_manager_v1); the
+# external output then leaves the layout. Internal disables the external
 # output and external disables the laptop panel; the other modes enable
 # both again.
 # Usage: display-mode [status|toggle|mirror|extend|internal|external]
@@ -30,20 +31,18 @@ disabled_external() {
     wlr-randr --json | jq -r '.[] | select(.enabled | not) | .name | select(startswith("eDP") | not)' | head -n 1
 }
 
+# Next to this script, also when it is called through a symlink.
+mirror_tool="$(dirname "$(readlink -f "$0")")/output-mirror"
+
 is_mirroring() {
-    pgrep -x wl-mirror >/dev/null
+    [ -n "$("$mirror_tool" status 2>/dev/null)" ]
 }
 
-# wl-mirror is only a window, so the external output stays in the layout and the
-# cursor can reach it. While mirroring, park that output past a gap: wlroots clamps
-# the cursor to the nearest output, so it stays on the laptop panel.
-park_x=10000
-
-park() {
-    # labwc auto-places any output without an explicit position, so set both.
-    # The panel keeps its position: windows keep their layout coordinates, so
-    # moving the panel would drop them on the other output.
-    wlr-randr --output "$1" --pos "$(position "$1")" --output "$2" --pos "$park_x,0"
+stop_mirror() {
+    local target
+    "$mirror_tool" status 2>/dev/null | while read -r target _; do
+        "$mirror_tool" stop "$target"
+    done
 }
 
 position() {
@@ -109,7 +108,7 @@ place() {
     esac
 }
 
-# Mirroring keeps the external output parked. `extend` places it again later.
+# Moving a mirroring output would end the mirror. `extend` places it later.
 apply_placement() {
     is_mirroring || place
 }
@@ -216,7 +215,7 @@ apply_layout() {
 
 # Save the live layout. Outputs that are off keep their last saved settings, so
 # turning them on again restores them. The external display's side is kept for
-# Win+P placement. Mirroring parks the external output, so nothing is saved then.
+# Win+P placement. Nothing is saved while mirroring.
 save_layout() {
     local file live previous ext src src_x src_y ext_x ext_y
     is_mirroring && return 0
@@ -345,13 +344,15 @@ mirror() {
         echo "no external display connected" >&2
         return 1
     fi
-    park "$src" "$dst"
     is_mirroring && return 0
-    setsid -f wl-mirror --fullscreen-output "$dst" "$src"
+    if ! "$mirror_tool" mirror "$dst" "$src"; then
+        dms ipc call toast error "Mirroring needs the henn labwc build" >/dev/null 2>&1
+        return 1
+    fi
 }
 
 extend() {
-    pkill -x wl-mirror
+    stop_mirror
     enable_internal
     enable_external
     restore_mode force
@@ -369,14 +370,14 @@ internal() {
         echo "no external display connected" >&2
         return 1
     fi
-    pkill -x wl-mirror
+    stop_mirror
     # labwc auto-places any output without an explicit position, so pin the panel.
     wlr-randr --output "$src" --pos "$(position "$src")" --output "$dst" --off
 }
 
 external() {
     local src dst
-    pkill -x wl-mirror
+    stop_mirror
     enable_external
     src=$(source_output)
     dst=$(external_output)

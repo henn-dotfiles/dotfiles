@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Mirror outputs natively on labwc (henn fork).
+
+Talks zhenn_output_mirror_manager_v1 over the raw Wayland wire protocol, so it
+needs no bindings.
+
+Usage:
+  output-mirror status              print "TARGET SOURCE" for each mirror
+  output-mirror mirror TARGET SOURCE
+  output-mirror stop TARGET
+
+Exits 1 if the compositor lacks the protocol or refused the change.
+"""
+import os
+import socket
+import struct
+import sys
+
+MANAGER = "zhenn_output_mirror_manager_v1"
+
+
+class Connection:
+    def __init__(self):
+        name = os.environ.get("WAYLAND_DISPLAY", "wayland-0")
+        path = name if name.startswith("/") else os.path.join(
+            os.environ["XDG_RUNTIME_DIR"], name)
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.connect(path)
+        self.next_id = 2  # 1 is wl_display
+        self.buf = b""
+        self.handlers = {}  # object id -> fn(opcode, payload)
+
+    def new_id(self):
+        self.next_id += 1
+        return self.next_id - 1
+
+    def send(self, obj, opcode, payload=b""):
+        size = 8 + len(payload)
+        self.sock.sendall(struct.pack("<II", obj, size << 16 | opcode) + payload)
+
+    def read_event(self):
+        while len(self.buf) < 8 or len(self.buf) < (
+                struct.unpack_from("<I", self.buf, 4)[0] >> 16):
+            data = self.sock.recv(65536)
+            if not data:
+                sys.exit("output-mirror: compositor closed the connection")
+            self.buf += data
+        obj, word = struct.unpack_from("<II", self.buf)
+        size = word >> 16
+        payload, self.buf = self.buf[8:size], self.buf[size:]
+        if obj == 1 and word & 0xFFFF == 0:  # wl_display.error
+            _, code = struct.unpack_from("<II", payload)
+            sys.exit(f"output-mirror: protocol error {code}: {string_at(payload, 8)[0]}")
+        handler = self.handlers.get(obj)
+        if handler:
+            handler(word & 0xFFFF, payload)
+
+    def roundtrip(self):
+        callback = self.new_id()
+        done = []
+        self.handlers[callback] = lambda op, p: done.append(True)
+        self.send(1, 0, struct.pack("<I", callback))  # wl_display.sync
+        while not done:
+            self.read_event()
+        del self.handlers[callback]
+
+
+def string(s):
+    data = s.encode() + b"\0"
+    return struct.pack("<I", len(data)) + data + b"\0" * (-len(data) % 4)
+
+
+def string_at(payload, offset):
+    (length,) = struct.unpack_from("<I", payload, offset)
+    text = payload[offset + 4:offset + 4 + length - 1].decode()
+    return text, offset + 4 + length + (-length % 4)
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] not in ("status", "mirror", "stop") or \
+            len(argv) != {"status": 2, "mirror": 4, "stop": 3}[argv[1]]:
+        sys.exit(__doc__.strip())
+
+    conn = Connection()
+    registry = conn.new_id()
+    globals_found = {}
+
+    def on_global(opcode, payload):
+        if opcode == 0:
+            (name,) = struct.unpack_from("<I", payload)
+            interface, offset = string_at(payload, 4)
+            globals_found[interface] = name
+
+    conn.handlers[registry] = on_global
+    conn.send(1, 1, struct.pack("<I", registry))  # wl_display.get_registry
+    conn.roundtrip()
+    if MANAGER not in globals_found:
+        print(f"output-mirror: compositor has no {MANAGER}", file=sys.stderr)
+        return 1
+
+    manager = conn.new_id()
+    pending, mirrors = [], []
+
+    def on_manager(opcode, payload):
+        if opcode == 0:  # mirror
+            target, offset = string_at(payload, 0)
+            source, _ = string_at(payload, offset)
+            pending.append((target, source))
+        elif opcode == 1:  # done
+            mirrors[:] = pending
+            pending.clear()
+
+    conn.handlers[manager] = on_manager
+    conn.send(registry, 0, struct.pack("<I", globals_found[MANAGER]) +
+              string(MANAGER) + struct.pack("<II", 1, manager))
+    conn.roundtrip()
+
+    if argv[1] == "mirror":
+        conn.send(manager, 1, string(argv[2]) + string(argv[3]))
+        conn.roundtrip()
+        ok = (argv[2], argv[3]) in mirrors
+    elif argv[1] == "stop":
+        conn.send(manager, 2, string(argv[2]))
+        conn.roundtrip()
+        ok = all(target != argv[2] for target, _ in mirrors)
+    else:
+        for target, source in mirrors:
+            print(target, source)
+        ok = True
+
+    conn.send(manager, 0)  # destroy
+    conn.roundtrip()
+    if not ok:
+        print(f"output-mirror: compositor refused {' '.join(argv[1:])}",
+              file=sys.stderr)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
