@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=labwc (patched wlroots)
+Name=labwc 0.20 (patched wlroots)
 Comment=labwc with the local fractional scaling patch
 Exec=/home/nata/.local/bin/labwc-patched
 Icon=labwc

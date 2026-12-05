@@ -2,7 +2,7 @@
   "dmsWindowsFloatingSeeded": [
     "niri"
   ],
-  "configVersion": 42,
+  "configVersion": 50,
   "connectedFrameBarStyleBackups": {},
   "frameEnabled": false,
   "barConfigs": [
@@ -36,8 +36,32 @@
         "obsRecord",
         "systemTray",
         "clipboard",
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "notificationButton",
         "battery",
         "controlCenterButton"
@@ -62,7 +86,7 @@
       "maximizeWidgetIcons": false,
       "maximizeWidgetText": false,
       "widgetPadding": 10,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": false,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -102,7 +126,6 @@
       "clickThrough": false,
       "hoverPopouts": false,
       "hoverPopoutDelay": 150,
-      "island": false,
       "dot": false
     },
     {
@@ -128,8 +151,32 @@
         "obsRecord",
         "systemTray",
         "clipboard",
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "notificationButton",
         "battery",
         "controlCenterButton"
@@ -154,7 +201,7 @@
       "maximizeWidgetIcons": false,
       "maximizeWidgetText": false,
       "widgetPadding": 10,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": false,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -194,7 +241,6 @@
       "clickThrough": false,
       "hoverPopouts": false,
       "hoverPopoutDelay": 150,
-      "island": false,
       "dot": true
     }
   ],
@@ -296,15 +342,6 @@
       "small": false
     },
     {
-      "id": "runningApps",
-      "enabled": true,
-      "w": 4,
-      "h": 1,
-      "small": false,
-      "col": 4,
-      "row": 5
-    },
-    {
       "id": "edit",
       "enabled": true,
       "w": 8,
@@ -344,16 +381,11 @@
   "fontScale": 1.25,
   "desktopContextMenu": "on",
   "desktopWidgetInstances": [],
-  "syncComponentAnimationSpeeds": false,
-  "modalAnimationDuration": 0,
-  "popoutAnimationDuration": 150,
-  "animationDuration": 150,
-  "notificationAnimationDuration": 150,
   "acMonitorTimeout": 0,
   "acLockTimeout": 0,
   "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 0,
-  "greeterAutoLogin": true,
+  "greeterAutoLogin": false,
   "builtInPluginSettings": {
     "dms_settings_search": {
       "trigger": "?"
@@ -375,7 +407,7 @@
       "enabled": false
     }
   },
-  "currentThemeName": "purple",
+  "currentThemeName": "dynamic",
   "dockConfigs": [
     {
       "id": "dock",
@@ -401,10 +433,12 @@
       "smartAutoHide": false,
       "useOverlayLayer": false,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": false,
       "groupByApp": false,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": false,
       "indicatorStyle": "circle",
@@ -452,5 +486,12 @@
   "launcherStyle": "full",
   "floatingWindowTitleBars": false,
   "floatingWindowSyncGlobal": true,
-  "displayProfileAutoSelect": false
+  "displayProfileAutoSelect": false,
+  "currentThemeCategory": "dynamic",
+  "matugenScheme": "scheme-neutral",
+  "motionDuration": 0,
+  "controlCenterColumns": 8,
+  "switchStateIcons": true,
+  "reduceMotion": false,
+  "interfaceStyle": "expressive"
 }
