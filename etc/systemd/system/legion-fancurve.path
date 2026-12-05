@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the custom fan curve when TLP changes profile
+
+[Path]
+# TLP writes its active profile here on every change (boot, AC/battery, tlp-pd).
+PathChanged=/run/tlp/last_pwr
+Unit=legion-fancurve.service
+
+[Install]
+WantedBy=multi-user.target

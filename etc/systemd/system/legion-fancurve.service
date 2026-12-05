@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply custom Legion/LOQ fan curve in the custom (performance) profile
+After=tlp.service suspend.target hibernate.target hybrid-sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/legion-fancurve.sh
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target

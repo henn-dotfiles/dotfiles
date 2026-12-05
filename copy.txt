@@ -9,3 +9,7 @@ usr/share/wayland-sessions/labwc-patched.desktop
 etc/systemd/logind.conf.d/10-no-lid-suspend-on-ac.conf
 etc/udev/rules.d/99-loq-micmute-wmi.rules
 etc/apt/preferences.d/henn-tlp
+etc/tlp.d/60-loq-profiles.conf
+usr/local/sbin/legion-fancurve.sh
+etc/systemd/system/legion-fancurve.service
+etc/systemd/system/legion-fancurve.path
