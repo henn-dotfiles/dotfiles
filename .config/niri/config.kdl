@@ -362,7 +362,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
+    Mod+T hotkey-overlay-title="Open a Terminal: xfce4-terminal" { spawn "xfce4-terminal"; }
     Mod+D hotkey-overlay-title="App Launcher: DMS Spotlight" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+Space hotkey-overlay-title=null { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+Shift+M hotkey-overlay-title="Toggle Mirror Display" { spawn "sh" "-c" "exec \"$HOME/.local/bin/display-mode\" toggle"; }
