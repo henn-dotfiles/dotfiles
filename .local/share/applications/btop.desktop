@@ -9,7 +9,7 @@ Comment=Resource monitor that shows usage and stats for processor, memory, disks
 Comment[it]=Monitoraggio delle risorse: mostra utilizzo e statistiche per CPU, dischi, rete e processi
 Comment[zh_TW]=顯示處理器、主記憶體、磁碟、網路與進程的使用與統計數據的資源監視器應用程式
 Icon=btop
-Exec=xfce4-terminal --class=btop --geometry=120x36 -x btop
+Exec=alacritty --class btop -o window.dimensions.columns=120 -o window.dimensions.lines=36 -e btop
 Terminal=false
 Categories=System;Monitor;ConsoleOnly;
 Keywords=system;process;task

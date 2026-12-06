@@ -39,7 +39,7 @@
     <!-- The laptop's PrtSc key sends Win+Shift+S unless Fn is held. -->
     <keybind key="W-d"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
     <keybind key="W-space"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
-    <keybind key="W-t"><action name="Execute" command="xfce4-terminal" /></keybind>
+    <keybind key="W-t"><action name="Execute" command="alacritty" /></keybind>
     <keybind key="W-x"><action name="Execute" command="dms ipc call powermenu toggle" /></keybind>
     <keybind key="W-z"><action name="Execute" command="dms ipc call windowSnap toggle" /></keybind>
     <keybind key="W-p"><action name="Execute" command="dms ipc call displayMode toggle" /></keybind>
