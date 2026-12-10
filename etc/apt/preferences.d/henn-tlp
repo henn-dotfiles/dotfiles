@@ -1,5 +1,0 @@
-# TLP, TLP-RDW and TLP-PD are built from henn-dotfiles/TLP by henn-desktop.
-# Never take Ubuntu's versions, not even when they are newer.
-Package: tlp tlp-rdw tlp-pd power-profiles-daemon tuned tuned-ppd
-Pin: release o=Ubuntu
-Pin-Priority: -1

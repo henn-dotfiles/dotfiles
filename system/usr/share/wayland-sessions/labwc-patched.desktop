@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=labwc (henn)
+Comment=labwc with the henn patches
+Exec=/usr/local/bin/labwc-patched
+Icon=labwc
+Type=Application
+DesktopNames=labwc;wlroots

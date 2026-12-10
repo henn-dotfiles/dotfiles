@@ -1,4 +1,0 @@
-[screencast]
-max_fps=30
-chooser_type=dmenu
-chooser_cmd=/home/nata/.local/bin/xdpw-dms-chooser

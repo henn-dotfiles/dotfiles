@@ -1,0 +1,4 @@
+# Put variables for this machine only in environment.d/*.env next to this file.
+# Windows-like white cursor
+XCURSOR_THEME=Breeze_Light
+XCURSOR_SIZE=24

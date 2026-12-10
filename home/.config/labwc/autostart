@@ -1,0 +1,11 @@
+# Settings of this machine only, not part of the dotfiles.
+[ -r "$HOME/.config/labwc/autostart.local" ] && . "$HOME/.config/labwc/autostart.local"
+
+# Let root GUI apps (GParted via pkexec) use Xwayland. Needs xwaylandPersistence
+# in rc.xml: on-demand Xwayland would drop this grant when it exits.
+xhost +SI:localuser:root >/dev/null
+
+# Start the user session target, which pulls in graphical-session.target and DMS.
+# Clear any start limit DMS hit during the previous logout, or it stays down.
+systemctl --user reset-failed dms.service
+systemctl --user start --no-block labwc-session.target

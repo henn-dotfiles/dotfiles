@@ -1,7 +1,0 @@
-# Font DPI for Qt apps (96 x 1.25), since display scale stays at 1.
-QT_FONT_DPI=120
-# Windows-like white cursor
-XCURSOR_THEME=Breeze_Light
-XCURSOR_SIZE=24
-# Teleport: wrap TLS routing in HTTP upgrade so v2ray path does not drop *.teleport.cluster.local SNI
-TELEPORT_TLS_ROUTING_CONN_UPGRADE=true

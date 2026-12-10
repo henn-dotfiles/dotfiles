@@ -1,0 +1,12 @@
+#!/bin/sh
+# greetd entry for dms-greeter on labwc.
+# Pin the greeter's labwc to the Intel GPU with Mesa EGL. The NVIDIA GPU (HDMI/DP)
+# oopsed in nv_drm_framebuffer_create under Mesa-only EGL, and in Hybrid-Auto mode a
+# compositor holding it hangs GPU removal. The user session's launcher
+# (/usr/local/bin/labwc-patched) decides NVIDIA use after login.
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+for card in /sys/class/drm/card[0-9] /sys/class/drm/card[0-9][0-9]; do
+    [ "$(basename "$(readlink "$card/device/driver" 2>/dev/null)" 2>/dev/null)" = i915 ] &&
+        export WLR_DRM_DEVICES="/dev/dri/${card##*/}"
+done
+exec /usr/local/bin/dms-greeter "$@"
