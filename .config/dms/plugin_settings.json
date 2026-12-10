@@ -1,10 +1,4 @@
 {
-  "displayMode": {
-    "enabled": true,
-    "externalWorkspaces": [
-      "Workspace 3"
-    ]
-  },
   "dankKDEConnect": {
     "enabled": false
   },

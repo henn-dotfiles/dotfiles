@@ -43,7 +43,7 @@
     <keybind key="W-x"><action name="Execute" command="dms ipc call powermenu toggle" /></keybind>
     <keybind key="W-z"><action name="Execute" command="dms ipc call windowSnap toggle" /></keybind>
     <keybind key="W-p"><action name="Execute" command="dms ipc call displayMode toggle" /></keybind>
-    <keybind key="W-S-m"><action name="Execute" command="/home/nata/.local/bin/display-mode toggle" /></keybind>
+    <keybind key="W-S-m"><action name="Execute" command="dms ipc call displayMode toggleMirror" /></keybind>
     <keybind key="W-S-p"><action name="Execute" command="/home/nata/.local/bin/phone-display" /></keybind>
     <!-- No physical key: phone-display presses it with wtype to create the PHONE virtual output. -->
     <keybind key="XF86Launch9"><action name="VirtualOutputAdd" output_name="PHONE" /></keybind>

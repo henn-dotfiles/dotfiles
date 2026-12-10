@@ -365,7 +365,7 @@ binds {
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="App Launcher: DMS Spotlight" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+Space hotkey-overlay-title=null { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+Shift+M hotkey-overlay-title="Toggle Mirror Display" { spawn "sh" "-c" "exec \"$HOME/.local/bin/display-mode\" toggle"; }
+    Mod+Shift+M hotkey-overlay-title="Toggle Mirror Display" { spawn "dms" "ipc" "call" "displayMode" "toggleMirror"; }
     Mod+P hotkey-overlay-title="Display Mode" { spawn "dms" "ipc" "call" "displayMode" "toggle"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
