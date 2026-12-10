@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Install the dotfiles. Run henn-dotfiles/desktop's install.sh first.
 #   home/          linked into $HOME with stow
+#   seed/          copied to $HOME if missing: files their app rewrites
 #   system/        copied to /
+#   greeter/       copied to / when greetd and dms-greeter are set up
 #   hosts/<name>/  copied to / when its product_version file holds this
 #                  machine's /sys/class/dmi/id/product_version
 #
 # Usage: ./install.sh [home|system|collect]   (default: home and system)
-#   collect  copy changed system files from / back into this repo
+#   collect  copy changed seed and system files back into this repo
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -16,6 +18,7 @@ SUDO=
 [ -n "$dest" ] || [ "$(id -u)" -eq 0 ] || SUDO=sudo
 
 trees=(system)
+id greeter >/dev/null 2>&1 && [ -x "$dest/usr/local/bin/dms-greeter" ] && trees+=(greeter)
 for match in hosts/*/product_version; do
     [ "$(cat "$match")" = "$(cat "$dmi" 2>/dev/null)" ] && trees+=("${match%/*}")
 done
@@ -51,22 +54,64 @@ collect_file() {
 }
 
 install_home() {
+    local path kept=$HOME/.local/state/henn-dotfiles/backup/$(date +%Y%m%d-%H%M%S)
+    command -v stow >/dev/null || { echo "stow is missing: sudo apt install stow" >&2; exit 1; }
+    # stow refuses to replace files it did not link.
+    while IFS= read -r -d '' path; do
+        [ -e "$HOME/$path" ] || [ -L "$HOME/$path" ] || continue
+        [ "$(readlink -f "$HOME/$path")" = "$PWD/home/$path" ] && continue
+        mkdir -p "$kept/$(dirname "$path")"
+        mv "$HOME/$path" "$kept/$path"
+        echo "~/$path (old one in $kept)"
+    done < <(cd home && find . -type f ! -name .stow-local-ignore ! -path '*/__pycache__/*' -printf '%P\0')
     stow --no-folding --restow --target="$HOME" home
+    while IFS= read -r -d '' path; do
+        [ -e "$HOME/$path" ] || install -Dm644 "seed/$path" "$HOME/$path"
+    done < <(cd seed && find . -type f -printf '%P\0')
+    build_helper
+}
+
+# Lists which screen each window is on, for the screen sharing picker.
+build_helper() {
+    local out=$HOME/.local/bin/wlr-toplevel-outputs src=src/wlr-toplevel-outputs tmp
+    [ ! -x "$out" ] && command -v cc wayland-scanner >/dev/null || return 0
+    tmp=$(mktemp -d)
+    local xml=$src/wlr-foreign-toplevel-management-unstable-v1.xml
+    wayland-scanner client-header "$xml" "$tmp/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h"
+    wayland-scanner private-code "$xml" "$tmp/protocol.c"
+    cc -O2 -I"$tmp" "$src/main.c" "$tmp/protocol.c" -lwayland-client -o "$tmp/out"
+    install -Dm755 "$tmp/out" "$out"
+    rm -rf "$tmp"
+}
+
+collect_seed() {
+    local path
+    while IFS= read -r -d '' path; do
+        [ -r "$HOME/$path" ] || continue
+        cmp -s "seed/$path" "$HOME/$path" || { cat "$HOME/$path" >"seed/$path"; echo "seed/$path"; }
+    done < <(cd seed && find . -type f -printf '%P\0')
 }
 
 install_system() {
-    # The greetd config would leave no login screen without these.
-    for bin in /opt/henn/bin/labwc /usr/local/bin/dms-greeter; do
-        [ -x "$dest$bin" ] || { echo "$bin is missing: run henn-dotfiles/desktop's install.sh first" >&2; exit 1; }
-    done
+    [ -x "$dest/opt/henn/bin/labwc" ] || { echo "/opt/henn/bin/labwc is missing: run henn-dotfiles/desktop's install.sh first" >&2; exit 1; }
     backup=$dest/var/backups/henn-dotfiles/$(date +%Y%m%d-%H%M%S)
     each_changed install_file
+    [ -z "$dest" ] || return 0
+    local tree unit
+    $SUDO systemctl daemon-reload
+    for tree in "${trees[@]}"; do
+        for unit in "$tree"/etc/systemd/system/*; do
+            # Starts at the next boot.
+            grep -qs '^\[Install\]' "$unit" && $SUDO systemctl enable --quiet "${unit##*/}"
+        done
+    done
+    return 0
 }
 
 case "${1:-all}" in
 home) install_home ;;
 system) install_system ;;
-collect) each_changed collect_file ;;
+collect) collect_seed; each_changed collect_file ;;
 all) install_home; install_system ;;
-*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+*) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
 esac
