@@ -1,0 +1,2 @@
+# Let the desktop user switch the touchpad off and on (dms ipc call touchpad toggle, bound to the F10 key in labwc).
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="input*", ENV{ID_INPUT_TOUCHPAD}=="1", RUN+="/bin/chmod 0666 /sys%p/inhibited"
