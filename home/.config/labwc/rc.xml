@@ -40,15 +40,20 @@
     <keybind key="W-d"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
     <keybind key="W-space"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
     <keybind key="W-t"><action name="Execute" command="kitty" /></keybind>
+    <keybind key="XF86Calculator"><action name="Execute" command="gnome-calculator" /></keybind>
+    <keybind key="C-A-Tab"><action name="NextWindow" /></keybind>
+    <!-- The F10 key sends F17 and F18 by turns (XF86Launch8/9). -->
+    <keybind key="XF86Launch8"><action name="Execute" command="dms ipc call touchpad toggle" /></keybind>
+    <keybind key="XF86Launch9"><action name="Execute" command="dms ipc call touchpad toggle" /></keybind>
     <keybind key="W-x"><action name="Execute" command="dms ipc call powermenu toggle" /></keybind>
     <keybind key="W-z"><action name="Execute" command="dms ipc call windowSnap toggle" /></keybind>
     <keybind key="W-p"><action name="Execute" command="dms ipc call displayMode toggle" /></keybind>
     <keybind key="W-S-m"><action name="Execute" command="dms ipc call displayMode toggleMirror" /></keybind>
     <!-- Optional: needs phone-display, which is not part of these dotfiles. -->
     <keybind key="W-S-p"><action name="Execute" command="~/.local/bin/phone-display" /></keybind>
-    <!-- No physical key: phone-display presses it with wtype to create the PHONE virtual output. -->
-    <keybind key="XF86Launch9"><action name="VirtualOutputAdd" output_name="PHONE" /></keybind>
-    <keybind key="XF86Launch8"><action name="VirtualOutputRemove" output_name="PHONE" /></keybind>
+    <!-- Hidden: phone-display presses these with wtype. All four modifiers, because the F10 key sends bare F17/F18 (= XF86Launch8/9). -->
+    <keybind key="W-C-A-S-XF86Launch9"><action name="VirtualOutputAdd" output_name="PHONE" /></keybind>
+    <keybind key="W-C-A-S-XF86Launch8"><action name="VirtualOutputRemove" output_name="PHONE" /></keybind>
     <keybind key="W-A-l"><action name="Execute" command="dms ipc call lock lock" /></keybind>
     <keybind key="W-A-s"><action name="Execute" command="sh -c 'pkill orca || exec orca'" /></keybind>
     <keybind key="W-S-slash"><action name="Execute" command="dms ipc call keybinds toggleWithPath sway ~/.config/labwc/keybinds.conf" /></keybind>
