@@ -1,0 +1,12 @@
+{
+    "id": "bootOrder",
+    "name": "Boot Order",
+    "description": "View and change the EFI boot order, including the kernelstub entry, from its settings page",
+    "version": "1.0.0",
+    "author": "nata",
+    "type": "daemon",
+    "component": "./BootOrderDaemon.qml",
+    "settings": "./BootOrderSettings.qml",
+    "icon": "low_priority",
+    "permissions": ["settings_read", "settings_write"]
+}
