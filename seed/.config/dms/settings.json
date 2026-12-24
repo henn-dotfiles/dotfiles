@@ -34,6 +34,7 @@
       ],
       "rightWidgets": [
         "obsRecord",
+        "idleBlocked",
         "systemTray",
         "clipboard",
         {
@@ -149,6 +150,7 @@
       ],
       "rightWidgets": [
         "obsRecord",
+        "idleBlocked",
         "systemTray",
         "clipboard",
         {
@@ -385,6 +387,7 @@
   "acLockTimeout": 0,
   "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 0,
+  "batterySuspendTimeout": 900,
   "greeterAutoLogin": false,
   "builtInPluginSettings": {
     "dms_settings_search": {

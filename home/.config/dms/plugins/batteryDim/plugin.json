@@ -1,0 +1,11 @@
+{
+    "id": "batteryDim",
+    "name": "Battery Dim",
+    "description": "Dim the laptop screen after 10 idle minutes on battery and restore it on activity or when plugged in",
+    "version": "1.0.0",
+    "author": "hen",
+    "type": "daemon",
+    "component": "./BatteryDimDaemon.qml",
+    "icon": "brightness_low",
+    "permissions": []
+}

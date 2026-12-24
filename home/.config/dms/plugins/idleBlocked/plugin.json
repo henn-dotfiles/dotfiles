@@ -1,0 +1,10 @@
+{
+    "id": "idleBlocked",
+    "name": "Idle Blocked",
+    "description": "Show an icon in the bar while an app keeps the screen from dimming and the laptop from suspending; click it to see which app",
+    "version": "1.0.0",
+    "author": "hen",
+    "icon": "bedtime_off",
+    "component": "./IdleBlockedWidget.qml",
+    "permissions": []
+}

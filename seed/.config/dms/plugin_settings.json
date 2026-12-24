@@ -7,5 +7,11 @@
   },
   "windowSnap": {
     "enabled": true
+  },
+  "batteryDim": {
+    "enabled": true
+  },
+  "idleBlocked": {
+    "enabled": true
   }
 }
