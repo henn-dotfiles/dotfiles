@@ -1,0 +1,2 @@
+# Keyboard light off on battery, restored on charger. Restart, so a quick replug is not lost.
+ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="ACAD", RUN+="/usr/bin/systemctl --no-block restart kbd-light-power.service"

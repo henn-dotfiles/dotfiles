@@ -1,0 +1,61 @@
+#!/usr/bin/python3 -I
+"""Turn the keyboard light off on battery and back on when plugged in.
+
+LOQ 15IRX9: 4-zone RGB keyboard, ITE 048d:c993, HID feature report 0xCC.
+The controller reports its effect but not color, brightness or speed, so the
+light to bring back is set here. A light that was already off stays off.
+"""
+import fcntl
+import glob
+import os
+import sys
+import time
+
+# Effect (1 static, 3 breath, 4 wave, 6 smooth), speed 1-4, brightness 1-2,
+# then red, green, blue for each of the 4 zones (static and breath only).
+LIGHT = [6, 1, 2]
+OFF = [0]
+EFFECT_OFF = 4  # as read back; the numbering differs from the one written
+# Exists while the light is off because of this script. Kept across reboots.
+MARKER = "/var/lib/kbd-light-power/restore"
+
+
+def find_keyboard():
+    for path in glob.glob("/sys/bus/hid/devices/*:048D:C993.*/hidraw/hidraw*"):
+        with open(os.path.join(path, "device/report_descriptor"), "rb") as f:
+            if b"\x85\xcc" in f.read():
+                return "/dev/" + os.path.basename(path)
+    return None
+
+
+def feature(fd, number, data):
+    """HIDIOCSFEATURE (6) or HIDIOCGFEATURE (7)."""
+    report = bytearray(33)
+    report[: len(data)] = bytes(data)
+    fcntl.ioctl(fd, 3 << 30 | len(report) << 16 | ord("H") << 8 | number, report)
+    return report
+
+
+for _ in range(25):  # it can come back late after resume
+    device = find_keyboard()
+    if device:
+        break
+    time.sleep(0.2)
+else:
+    sys.exit("keyboard light controller 048d:c993 not found")
+
+with open("/sys/class/power_supply/ACAD/online") as f:
+    plugged_in = f.read().strip() == "1"
+
+fd = os.open(device, os.O_RDWR)
+is_off = feature(fd, 7, [0xCC])[1] == EFFECT_OFF
+if not plugged_in and not is_off:
+    os.makedirs(os.path.dirname(MARKER), exist_ok=True)
+    open(MARKER, "w").close()
+    feature(fd, 6, [0xCC, 0x16] + OFF)
+    print("on battery: light off")
+elif plugged_in and os.path.exists(MARKER):
+    if is_off:
+        feature(fd, 6, [0xCC, 0x16] + LIGHT)
+        print("plugged in: light restored")
+    os.remove(MARKER)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Keyboard light off on battery, restored when plugged in
+After=suspend.target hibernate.target hybrid-sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kbd-light-power
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target
