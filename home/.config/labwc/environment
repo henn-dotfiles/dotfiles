@@ -2,3 +2,5 @@
 # Windows-like white cursor
 XCURSOR_THEME=Breeze_Light
 XCURSOR_SIZE=24
+# Terminal for programs that read $TERMINAL
+TERMINAL=kitty
